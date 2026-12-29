@@ -104,7 +104,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 </ul>
 <button type="button" class="btn primary" id="play" onclick="window.reboundStart()">START GAME</button>
 <button class="btn" id="open-achievements" style="width:100%;margin-top:9px">🏆 ACHIEVEMENTS</button>
-<p class="foot">Five hits and your core is lost. Defeat 2 enemies to restore 1 health. Enemies award points independently of chains. Chains multiply points up to 10× and never expire. Golden upgrades at 10k, 50k, 100k and every 50k after. Elites appear from 20k. The Overlord awakens at 75,000.</p>
+<p class="foot">Five hits and your core is lost. Defeat 2 enemies to restore 1 health. Enemies award points independently of chains. Chains multiply points up to 10× and never expire. Golden upgrades at 10k, 50k, 100k and every 50k after. Elites appear from 30k at a reduced rate. The Overlord awakens at 75,000.</p>
 </div>
 </section>
 <section class="screen" id="achievements">
@@ -215,7 +215,7 @@ function updateHud(){
 $('score').textContent=G.score.toLocaleString();
 $('combo').textContent=G.combo>0?'CHAIN ×'+G.combo+'  •  SCORE ×'+chainMultiplier():'';
 $('pips').innerHTML='';
-for(let i=0;i<MAX_CORE;i++){let p=document.createElement('div');p.className='pip'+(i>=G.health?' out':'')+(i>=3?' gold':'');$('pips').appendChild(p)}
+for(let i=0;i<MAX_CORE;i++){let p=document.createElement('div');p.className='pip'+(i>=G.health?' out':'');$('pips').appendChild(p)}
 if(G.boss){$('bossbar').classList.add('show');$('bossfill').style.width=clamp(G.boss.hp/G.boss.maxHp*100,0,100)+'%'}else $('bossbar').classList.remove('show')
 }
 function show(name){['start','pause','upgrade','over','achievements'].forEach(n=>$(n).classList.toggle('active',n===name))}
@@ -249,20 +249,20 @@ let total=p.reduce((s,x)=>s+x[1],0),n=Math.random()*total;for(let x of p){n-=x[1
 }
 function spawnEnemy(angle,type,opts){
 let kind=type||pickType(),def=ENEMY[kind],a=angle==null?rand(0,TAU):angle,o=opts||{},elite=!!o.elite,hp=elite?(kind==='warden'?3:2):(kind==='star'?3:1);
-let e={type:kind,color:elite?'#ffd75e':colors[kind],elite,hp,maxHp:hp,ang:a,radius:R*.96,x:0,y:0,r:def.r*S*(elite?1.16:1),spin:rand(0,TAU),spinV:rand(-.9,.9),orbit:(Math.random()<.5?-1:1)*rand(.014,.042),drift:rand(...def.drift)*S*(elite?1.05:1)*.8,fireTimer:def.cool?rand(...def.cool)*1.25:rand(1.15,2.5),chargeTime:def.charge||.45,charge:0,sides:def.sides};
+let e={type:kind,color:elite?'#ffd75e':colors[kind],elite,hp,maxHp:hp,ang:a,radius:R*.96,x:0,y:0,r:def.r*S*(elite?1.16:1),spin:rand(0,TAU),spinV:rand(-.9,.9),orbit:(Math.random()<.5?-1:1)*rand(.014,.042),drift:rand(...def.drift)*S*(elite?1.05:1)*.6,fireTimer:def.cool?rand(...def.cool)*1.5:rand(1.8,3),chargeTime:def.charge||.45,charge:0,sides:def.sides};
 e.x=cx+Math.cos(a)*e.radius;e.y=cy+Math.sin(a)*e.radius;G.enemies.push(e);if(elite)pop(e.x,e.y-e.r,'ELITE DETECTED','#ffd75e');return e
 }
 function spawnBoss(){
-G.bossSpawned=true;G.enemies=[];G.shots=[];G.boss={type:'boss',color:colors.boss,ang:-Math.PI/2,radius:R*.96,x:cx,y:cy-R*.96,r:35*S,spin:0,orbit:.12,fireTimer:1.65,hp:36,maxHp:36,phase:0,charge:0};
+G.bossSpawned=true;G.enemies=[];G.shots=[];G.boss={type:'boss',color:colors.boss,ang:-Math.PI/2,radius:R*.96,x:cx,y:cy-R*.96,r:35*S,spin:0,orbit:.12,fireTimer:2.1,hp:36,maxHp:36,phase:0,charge:0};
 G.enemies.push(G.boss);pop(cx,cy-R*.6,'THE OVERLORD HAS ARRIVED','#ff38c8');burst(cx,cy-R*.96,40,'#ff38c8',260);sound(90,.6,'sawtooth');updateHud()
 }
 function fire(e){
-let base=Math.atan2(cy-e.y,cx-e.x),speed=R*(.32+.16*Math.min(1,G.time/90)),launch=(a,sp,r)=>G.shots.push({x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r,friendly:false,checked:false});
-if(e.type==='boss'){let phase=e.phase++%3;if(phase===0){for(let off of [-.42,-.21,0,.21,.42])launch(base+off,speed*.75,5*S)}else if(phase===1){for(let i=0;i<8;i++)launch(i*TAU/8+e.ang,speed*.58,4.5*S)}else for(let off of [-.12,0,.12])launch(base+off,speed*1.1,5*S);sparks(e.x,e.y,base,15);return}
-if(e.type==='star'){for(let off of [-.32,0,.32])launch(base+off,speed*.3,9*S);return}
-if(e.type==='lancer'){launch(base,speed*1.3,3.5*S);return}
-if(e.type==='sentry'){for(let off of [-.21,0,.21])launch(base+off,speed*.7,4*S);return}
-if(e.type==='warden'){for(let off of [-.052,.052])launch(base+off,speed*.8,4.3*S);return}
+let base=Math.atan2(cy-e.y,cx-e.x),speed=R*(.24+.12*Math.min(1,G.time/90)),launch=(a,sp,r)=>G.shots.push({x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r,friendly:false,checked:false});
+if(e.type==='boss'){let phase=e.phase++%3;if(phase===0){for(let off of [-.42,-.21,0,.21,.42])launch(base+off,speed*.65,5*S)}else if(phase===1){for(let i=0;i<8;i++)launch(i*TAU/8+e.ang,speed*.5,4.5*S)}else for(let off of [-.12,0,.12])launch(base+off,speed*.9,5*S);sparks(e.x,e.y,base,15);return}
+if(e.type==='star'){for(let off of [-.32,0,.32])launch(base+off,speed*.25,9*S);return}
+if(e.type==='lancer'){launch(base,speed*1.1,3.5*S);return}
+if(e.type==='sentry'){for(let off of [-.21,0,.21])launch(base+off,speed*.6,4*S);return}
+if(e.type==='warden'){for(let off of [-.052,.052])launch(base+off,speed*.7,4.3*S);return}
 launch(base+rand(-.014,.014),speed,4.8*S)
 }
 function reflect(p,a){
@@ -308,13 +308,13 @@ for(let i=G.enemies.length-1;i>=0;i--){
 let e=G.enemies[i];e.ang+=e.orbit*dt;e.spin+=e.spinV*dt;
 if(e.type==='boss'){
 e.radius=R*.94+Math.sin(G.clock*1.4)*R*.025;e.x=cx+Math.cos(e.ang)*e.radius;e.y=cy+Math.sin(e.ang)*e.radius;e.fireTimer-=dt;e.charge=clamp(1-e.fireTimer/.65,0,1);
-if(e.fireTimer<=0){fire(e);e.fireTimer=1.65;e.charge=0}continue
+if(e.fireTimer<=0){fire(e);e.fireTimer=2.1;e.charge=0}continue
 }
 if(e.type==='chaser'||e.radius>hover)e.radius-=e.drift*dt;
 e.x=cx+Math.cos(e.ang)*e.radius;e.y=cy+Math.sin(e.ang)*e.radius;
 if(e.type!=='chaser'){
 e.fireTimer-=dt;e.charge=e.fireTimer<e.chargeTime?clamp(1-e.fireTimer/e.chargeTime,0,1):0;
-if(e.fireTimer<=0){fire(e);e.fireTimer=rand(...ENEMY[e.type].cool)*1.3*(1-Math.min(.3,G.time/260))+.4;e.charge=0}
+if(e.fireTimer<=0){fire(e);e.fireTimer=rand(...ENEMY[e.type].cool)*1.55*(1-Math.min(.2,G.time/260))+.6;e.charge=0}
 }else{
 let d=Math.hypot(e.x-cx,e.y-cy);
 if(d<=shieldR+e.r){
@@ -380,18 +380,18 @@ G.time+=dt;updateShield(dt);
 if(!G.bossSpawned&&G.score>=BOSS_SCORE)spawnBoss();
 if(!G.bossSpawned){
 G.spawnTimer-=dt;
-let max=Math.min(7,3+Math.floor(G.time/28));
+let max=Math.min(5,2+Math.floor(G.time/38));
 if(G.spawnTimer<=0&&G.enemies.length<max){
-let chance=G.score>=20000?clamp(.12+(G.score-20000)/300000,.12,.42):0;
-spawnEnemy(null,null,{elite:G.score>=20000&&Math.random()<chance});
-G.spawnTimer=Math.max(1.2,2.9-G.time*.018)
+let chance=G.score>=30000?clamp(.05+(G.score-30000)/600000,.05,.18):0;
+spawnEnemy(null,null,{elite:G.score>=30000&&Math.random()<chance});
+G.spawnTimer=Math.max(1.8,3.8-G.time*.012)
 }
 }
 G.debrisTimer-=dt;
-if(G.debrisTimer<=0&&G.time>12){
-let a=rand(0,TAU),sp=R*.25;
+if(G.debrisTimer<=0&&G.time>18){
+let a=rand(0,TAU),sp=R*.22;
 G.shots.push({x:cx+Math.cos(a)*R*.99,y:cy+Math.sin(a)*R*.99,vx:-Math.cos(a)*sp,vy:-Math.sin(a)*sp,r:10*S,friendly:false,checked:false,debris:true,spin:rand(0,6.28)});
-G.debrisTimer=rand(7,11)
+G.debrisTimer=rand(9,13)
 }
 updateEnemies(dt);updateShots(dt);checkUpgrade();
 G.shake=Math.max(0,G.shake-G.shake*7*dt-4*dt);G.hurt=Math.max(0,G.hurt-dt*2.2);G.shieldFlash=Math.max(0,G.shieldFlash-dt*3.4)
