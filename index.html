@@ -3,8 +3,8 @@
 <style>
 :root{--bg:#070513;--cyan:#00f5ff;--pink:#ff38c8;--purple:#a855ff;--gold:#ffd75e;--text:#f5edff}
 *{box-sizing:border-box;margin:0;padding:0}body{height:100dvh;overflow:hidden;background:var(--bg);color:var(--text);font-family:Arial;touch-action:none;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%}
-.hud{position:fixed;z-index:5;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;pointer-events:none;opacity:0}.hud.show{opacity:1}.hud-label{font-size:10px;letter-spacing:3px;color:#9c8fb9}.hud-value{font: bold 24px monospace;text-shadow:0 0 12px var(--cyan)}.hud-right{text-align:right}.pips{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap;max-width:150px}.pip{width:12px;height:12px;border-radius:3px;background:var(--pink);box-shadow:0 0 10px var(--pink)}.pip.out{background:transparent;border:1px solid #754b72;box-shadow:none}.pip.gold{background:var(--gold);box-shadow:0 0 12px var(--gold)}.combo{height:20px;color:var(--cyan);font:12px monospace}.bossbar{position:fixed;z-index:6;top:82px;left:15%;width:70%;opacity:0;pointer-events:none}.bossbar.show{opacity:1}.bossname{text-align:center;color:#ff5be5;font-size:10px;letter-spacing:4px;margin-bottom:6px}.boss-track{height:9px;border:1px solid var(--pink);border-radius:20px;overflow:hidden}.boss-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));transition:width .12s}
-.screens{position:fixed;z-index:10;inset:0;display:grid;place-items:center;pointer-events:none}.screen{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:radial-gradient(circle,#100b27dd,#05030eef);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:.25s}.screen.active{opacity:1;visibility:visible;pointer-events:auto}.panel{width:min(440px,100%);max-height:94dvh;overflow:auto;padding:25px;border:1px solid #a855ff77;border-radius:18px;background:linear-gradient(145deg,#17102bea,#090817f5);box-shadow:0 0 35px #a855ff25}.eyebrow{letter-spacing:4px;font:11px monospace;color:var(--cyan)}.title{font-size:clamp(52px,15vw,82px);font-weight:1000;line-height:1;margin:12px 0;background:linear-gradient(100deg,var(--cyan),var(--purple),var(--pink));background-clip:text;-webkit-background-clip:text;color:transparent;letter-spacing:-5px}.gold-text{color:var(--gold);text-shadow:0 0 12px #ffd75e88}.lede{color:#b9aecf;line-height:1.5;font-size:14px;margin:14px 0}.section-title{font:10px monospace;letter-spacing:3px;color:#ff65df;margin-top:18px}.keys,.roster{list-style:none;margin-top:10px;display:grid;gap:8px;color:#b9aecf;font-size:12px}.roster{grid-template-columns:1fr 1fr}.roster li{display:flex;align-items:center;gap:7px}.swatch{width:9px;height:9px;border-radius:3px}.kbd{padding:4px 7px;border:1px solid #65528a;border-radius:5px;background:#211638;font:10px monospace}.btn{border:1px solid #a855ff99;border-radius:30px;padding:12px 22px;color:white;background:#211331;font-weight:bold;font-size:13px}.btn.primary{width:100%;margin-top:18px;background:linear-gradient(100deg,#00d9ee,#a855ff,#ff38c8);border:0;color:#080516}.row{display:flex;gap:10px;margin-top:18px}.row .btn{flex:1}.foot{font-size:10px;color:#776d91;margin-top:14px;line-height:1.5}.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.stat-label{font:10px monospace;letter-spacing:2px;color:#9387ad}.stat-value{font:22px monospace;color:var(--cyan);margin-top:5px}.icon-btn{position:fixed;z-index:12;right:15px;bottom:15px;width:40px;height:40px;border-radius:50%;border:1px solid #a855ff66;background:#160e28;color:white}.upgrade-panel{border-color:#ffd75e99;box-shadow:0 0 40px #ffd75e25}.upgrade-options,.achievement-list{display:grid;gap:10px;margin-top:18px}.upgrade-btn{width:100%;padding:16px;border:1px solid #ffd75e99;border-radius:13px;background:#211a0d;color:white;text-align:left}.upgrade-btn strong{display:block;color:var(--gold);font: bold 14px monospace;margin-bottom:6px}.upgrade-btn span{font-size:12px;color:#c8bda6}.achievement-item{padding:12px;border:1px solid #65528a66;border-radius:10px;background:#100c20}.achievement-item.unlocked{border-color:#ffd75e;background:#29200e}.achievement-name{font:bold 12px monospace;color:var(--gold);letter-spacing:1px}.achievement-desc,.achievement-status{font-size:11px;color:#b9aecf;margin-top:5px;line-height:1.4}.achievement-item.unlocked .achievement-status{color:var(--gold)}.toast{position:fixed;z-index:30;top:90px;left:50%;transform:translate(-50%,-20px);opacity:0;background:#211a0d;border:1px solid var(--gold);border-radius:12px;padding:13px 20px;text-align:center;transition:.25s;pointer-events:none;min-width:220px}.toast.show{opacity:1;transform:translate(-50%,0)}.toast strong{display:block;color:var(--gold);font: bold 12px monospace}.toast span{font-size:11px}.debug{position:fixed;bottom:4px;left:5px;color:#725e9a;font:9px monospace}
+.hud{position:fixed;z-index:5;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;pointer-events:none;opacity:0}.hud.show{opacity:1}.hud-label{font-size:10px;letter-spacing:3px;color:#9c8fb9}.hud-value{font:bold 24px monospace;text-shadow:0 0 12px var(--cyan)}.hud-right{text-align:right}.pips{display:flex;gap:7px;margin-top:7px;flex-wrap:wrap;max-width:150px}.pip{width:12px;height:12px;border-radius:3px;background:var(--pink);box-shadow:0 0 10px var(--pink)}.pip.out{background:transparent;border:1px solid #754b72;box-shadow:none}.pip.gold{background:var(--gold);box-shadow:0 0 12px var(--gold)}.combo{height:20px;color:var(--cyan);font:12px monospace}.bossbar{position:fixed;z-index:6;top:82px;left:15%;width:70%;opacity:0;pointer-events:none}.bossbar.show{opacity:1}.bossname{text-align:center;color:#ff5be5;font-size:10px;letter-spacing:4px;margin-bottom:6px}.boss-track{height:9px;border:1px solid var(--pink);border-radius:20px;overflow:hidden}.boss-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--pink),var(--cyan));transition:width .12s}
+.screens{position:fixed;z-index:10;inset:0;display:grid;place-items:center;pointer-events:none}.screen{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:radial-gradient(circle,#100b27dd,#05030eef);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:.25s}.screen.active{opacity:1;visibility:visible;pointer-events:auto}.panel{width:min(440px,100%);max-height:94dvh;overflow:auto;padding:25px;border:1px solid #a855ff77;border-radius:18px;background:linear-gradient(145deg,#17102bea,#090817f5);box-shadow:0 0 35px #a855ff25}.eyebrow{letter-spacing:4px;font:11px monospace;color:var(--cyan)}.title{font-size:clamp(52px,15vw,82px);font-weight:1000;line-height:1;margin:12px 0;background:linear-gradient(100deg,var(--cyan),var(--purple),var(--pink));background-clip:text;-webkit-background-clip:text;color:transparent;letter-spacing:-5px}.gold-text{color:var(--gold);text-shadow:0 0 12px #ffd75e88}.lede{color:#b9aecf;line-height:1.5;font-size:14px;margin:14px 0}.section-title{font:10px monospace;letter-spacing:3px;color:#ff65df;margin-top:18px}.keys,.roster{list-style:none;margin-top:10px;display:grid;gap:8px;color:#b9aecf;font-size:12px}.roster{grid-template-columns:1fr 1fr}.roster li{display:flex;align-items:center;gap:7px}.swatch{width:9px;height:9px;border-radius:3px}.kbd{padding:4px 7px;border:1px solid #65528a;border-radius:5px;background:#211638;font:10px monospace}.btn{border:1px solid #a855ff99;border-radius:30px;padding:12px 22px;color:white;background:#211331;font-weight:bold;font-size:13px}.btn.primary{width:100%;margin-top:18px;background:linear-gradient(100deg,#00d9ee,#a855ff,#ff38c8);border:0;color:#080516}.row{display:flex;gap:10px;margin-top:18px}.row .btn{flex:1}.foot{font-size:10px;color:#776d91;margin-top:14px;line-height:1.5}.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}.stat-label{font:10px monospace;letter-spacing:2px;color:#9387ad}.stat-value{font:22px monospace;color:var(--cyan);margin-top:5px}.icon-btn{position:fixed;z-index:12;right:15px;bottom:15px;width:40px;height:40px;border-radius:50%;border:1px solid #a855ff66;background:#160e28;color:white}.upgrade-panel{border-color:#ffd75e99;box-shadow:0 0 40px #ffd75e25}.upgrade-options,.achievement-list{display:grid;gap:10px;margin-top:18px}.upgrade-btn{width:100%;padding:16px;border:1px solid #ffd75e99;border-radius:13px;background:#211a0d;color:white;text-align:left}.upgrade-btn strong{display:block;color:var(--gold);font:bold 14px monospace;margin-bottom:6px}.upgrade-btn span{font-size:12px;color:#c8bda6}.achievement-item{padding:12px;border:1px solid #65528a66;border-radius:10px;background:#100c20}.achievement-item.unlocked{border-color:#ffd75e;background:#29200e}.achievement-name{font:bold 12px monospace;color:var(--gold);letter-spacing:1px}.achievement-desc,.achievement-status{font-size:11px;color:#b9aecf;margin-top:5px;line-height:1.4}.achievement-item.unlocked .achievement-status{color:var(--gold)}.toast{position:fixed;z-index:30;top:90px;left:50%;transform:translate(-50%,-20px);opacity:0;background:#211a0d;border:1px solid var(--gold);border-radius:12px;padding:13px 20px;text-align:center;transition:.25s;pointer-events:none;min-width:220px}.toast.show{opacity:1;transform:translate(-50%,0)}.toast strong{display:block;color:var(--gold);font:bold 12px monospace}.toast span{font-size:11px}.debug{position:fixed;bottom:4px;left:5px;color:#725e9a;font:9px monospace}
 </style></head><body>
 <canvas id="game"></canvas><div class="hud" id="hud"><div><div class="hud-label">SCORE</div><div class="hud-value" id="score">0</div><div class="combo" id="combo"></div></div><div class="hud-right"><div class="hud-label">CORE</div><div class="pips" id="pips"></div></div></div>
 <div class="bossbar" id="bossbar"><div class="bossname">⚠ THE OVERLORD ⚠</div><div class="boss-track"><div class="boss-fill" id="bossfill"></div></div></div><button class="icon-btn" id="mute">♪</button>
@@ -37,7 +37,7 @@ function show(name){['start','pause','upgrade','over','achievements'].forEach(n=
 function milestone(i){return i===0?10000:i===1?50000:100000+(i-2)*50000}
 function reset(){G.time=G.score=G.combo=G.chain=G.kills=G.eliteKills=G.upgradesChosen=G.healProgress=0;G.health=3;MAX_CORE=3;SHIELD_HALF=.40;G.upgradeIndex=0;G.shieldAngle=-Math.PI/2;G.shieldVel=G.shieldFlash=G.shake=G.hurt=0;G.spawnTimer=1;G.debrisTimer=5;G.enemies=[];G.shots=[];G.parts=[];G.pops=[];G.boss=null;G.bossSpawned=false;G.mode='playing';updateHud()}
 function start(){reset();show(null);$('hud').classList.add('show');pointer.active=false;sound(660,.1)}
-function endRun(){G.mode='over';G.best=Math.max(G.best,G.score);try{localStorage.setItem('reboundBest',G.best)}catch(e){}$('over-score').textContent=G.score.toLocaleString();$('over-best').textContent=G.best.toLocaleString();$('over-kills').textContent=G.kills;$('over-chain').textContent=G.chain?'×'+G.chain:'—';let rank=G.score>=100000?'S // LEGENDARY':G.score>=50000?'A // ELITE':G.score>=20000?'B // VETERAN':G.score>=7500?'C // SURVIVOR':G.score>=2000?'D // ROOKIE':'E // RECRUIT';$('evaluation').innerHTML='<b style="color:#ffd75e;font: bold 20px monospace">'+rank+'</b><br><span style="font-size:12px">Survived '+Math.floor(G.time)+' seconds · '+G.kills+' enemies defeated · best combo ×'+G.chain+' · '+(G.eliteKills||0)+' elite kills</span><br><span style="font-size:11px;color:#00f5ff">GUN SYSTEM: '+(gunLevel?'LEVEL '+gunLevel+' UNLOCKED':'STANDARD')+'</span>';show('over');$('hud').classList.remove('show');$('bossbar').classList.remove('show');sound(110,.4,'sawtooth')}
+function endRun(){G.mode='over';G.best=Math.max(G.best,G.score);try{localStorage.setItem('reboundBest',G.best)}catch(e){}$('over-score').textContent=G.score.toLocaleString();$('over-best').textContent=G.best.toLocaleString();$('over-kills').textContent=G.kills;$('over-chain').textContent=G.chain?'×'+G.chain:'—';let rank=G.score>=100000?'S // LEGENDARY':G.score>=50000?'A // ELITE':G.score>=20000?'B // VETERAN':G.score>=7500?'C // SURVIVOR':G.score>=2000?'D // ROOKIE':'E // RECRUIT';$('evaluation').innerHTML='<b style="color:#ffd75e;font:bold 20px monospace">'+rank+'</b><br><span style="font-size:12px">Survived '+Math.floor(G.time)+' seconds · '+G.kills+' enemies defeated · best combo ×'+G.chain+' · '+(G.eliteKills||0)+' elite kills</span><br><span style="font-size:11px;color:#00f5ff">GUN SYSTEM: '+(gunLevel?'LEVEL '+gunLevel+' UNLOCKED':'STANDARD')+'</span>';show('over');$('hud').classList.remove('show');$('bossbar').classList.remove('show');sound(110,.4,'sawtooth')}
 function pause(){if(G.mode==='playing'){G.mode='paused';show('pause');$('hud').classList.remove('show')}else if(G.mode==='paused'){G.mode='playing';show(null);$('hud').classList.add('show')}}
 function openUpgrade(){if(G.mode!=='playing')return;G.mode='upgrade';show('upgrade');$('hud').classList.remove('show');$('bossbar').classList.remove('show');sound(740,.2)}
 function chooseUpgrade(type){if(G.mode!=='upgrade')return;if(type==='health'){MAX_CORE++;G.health=Math.min(MAX_CORE,G.health+1);pop(cx,cy-coreR*2,'MAX CORE +1','#ffd75e')}else{SHIELD_HALF=Math.min(1.25,SHIELD_HALF*1.25);pop(cx,cy-coreR*2,'SHIELD EXPANDED','#ffd75e')}burst(cx,cy,25,'#ffd75e',200);G.upgradeIndex++;G.upgradesChosen++;checkAchievements();G.mode='playing';show(null);$('hud').classList.add('show');updateHud();sound(950,.2,'triangle')}function checkUpgrade(){if(G.mode==='playing'&&G.score>=milestone(G.upgradeIndex))openUpgrade()}
@@ -59,7 +59,101 @@ function arena(){ctx.save();ctx.strokeStyle='#a855ff33';ctx.beginPath();ctx.arc(
 function core(){let pulse=1+Math.sin(G.clock*2.1)*.045,g=ctx.createRadialGradient(cx,cy,2,cx,cy,coreR*3.5);g.addColorStop(0,'#ffffffaa');g.addColorStop(.3,'#00f5ff55');g.addColorStop(1,'#00f5ff00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,coreR*3.5,0,TAU);ctx.fill();let c=ctx.createRadialGradient(cx-coreR*.3,cy-coreR*.3,0,cx,cy,coreR*pulse);c.addColorStop(0,'#fff');c.addColorStop(.5,'#8affff');c.addColorStop(1,'#008bff');ctx.fillStyle=c;ctx.beginPath();ctx.arc(cx,cy,coreR*pulse,0,TAU);ctx.fill();ctx.strokeStyle='#00f5ff';ctx.beginPath();ctx.arc(cx,cy,coreR*1.6,0,TAU);ctx.stroke()}
 function shield(){let a=G.shieldAngle,f=G.shieldFlash,col=SHIELD_HALF>.40?'255,215,94':'0,245,255';ctx.save();ctx.lineCap='round';for(let [w,alpha] of [[20,.12],[10,.3],[3,.9]]){ctx.strokeStyle='rgba('+col+','+(alpha+f*.2)+')';ctx.lineWidth=(w+f*7)*S;ctx.beginPath();ctx.arc(cx,cy,shieldR,a-SHIELD_HALF,a+SHIELD_HALF);ctx.stroke()}ctx.strokeStyle='#fff';ctx.lineWidth=2*S;ctx.beginPath();ctx.arc(cx,cy,shieldR,a-SHIELD_HALF,a+SHIELD_HALF);ctx.stroke();ctx.restore()}
 function polygon(x,y,r,sides,spin,color){ctx.save();ctx.translate(x,y);ctx.rotate(spin);ctx.beginPath();for(let k=0;k<sides;k++){let a=k*TAU/sides-Math.PI/2,px=Math.cos(a)*r,py=Math.sin(a)*r;if(!k)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.closePath();ctx.shadowColor=color;ctx.shadowBlur=18;ctx.fillStyle=color+'30';ctx.fill();ctx.lineWidth=2*S;ctx.strokeStyle=color;ctx.stroke();ctx.restore()}
-function drawEnemies(){for(let e of G.enemies){if(e.type==='boss'){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.spin);ctx.shadowColor=e.color;ctx.shadowBlur=30;ctx.strokeStyle=e.color;ctx.lineWidth=4*S;ctx.beginPath();ctx.arc(0,0,e.r*1.35,0,TAU);ctx.stroke();ctx.strokeStyle='#00f5ff';ctx.lineWidth=2*S;ctx.beginPath();ctx.arc(0,0,e.r*1.65,-G.clock*1.5,-G.clock*1.5+4.5);ctx.stroke();polygon(0,0,e.r*(1+Math.sin(G.clock*5)*.07),8,G.clock*.7,e.color);ctx.restore()}else if(e.type==='star'){ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.spin);ctx.shadowColor=e.color;ctx.shadowBlur=25;ctx.beginPath();for(let k=0;k<10;k++){let a=-Math.PI/2+k*Math.PI/5,r=e.r*(k%2===0?1:.43);if(k===0)ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fillStyle=e.color+'35';ctx.fill();ctx.lineWidth=2.5*S;ctx.strokeStyle=e.color;ctx.stroke();ctx.restore();if(e.elite){ctx.strokeStyle='#ffd75e';ctx.lineWidth=3*S;ctx.beginPath();ctx.arc(e.x,e.y,e.r*1.48,-Math.PI/2,-Math.PI/2+e.hp/e.maxHp*TAU);ctx.stroke()}}else{polygon(e.x,e.y,e.r,e.sides,e.spin,e.color);if(e.elite){ctx.strokeStyle='#ffd75e';ctx.lineWidth=3*S;ctx.beginPath();ctx.arc(e.x,e.y,e.r*1.48,-Math.PI/2,-Math.PI/2+e.hp/e.maxHp*TAU);ctx.stroke()}}}}
+
+/* RESTORED ENEMY VISUALS */
+function drawEnemyCore(e){
+ctx.save();
+ctx.shadowColor='#ffffff';
+ctx.shadowBlur=10*S;
+ctx.fillStyle='#ffffff';
+ctx.beginPath();
+ctx.arc(e.x,e.y,e.r*.19,0,TAU);
+ctx.fill();
+ctx.restore()
+}
+function drawFireIndicator(e){
+if(!ENEMY[e.type]||!ENEMY[e.type].cool)return;
+let progress=clamp(e.charge||0,0,1);
+ctx.save();
+ctx.lineWidth=1.5*S;
+ctx.strokeStyle='rgba(255,255,255,.22)';
+ctx.beginPath();
+ctx.arc(e.x,e.y,e.r*1.32,0,TAU);
+ctx.stroke();
+if(progress>0){
+ctx.lineCap='round';
+ctx.shadowColor='#ffffff';
+ctx.shadowBlur=8*S;
+ctx.strokeStyle='#ffffff';
+ctx.lineWidth=2.5*S;
+ctx.beginPath();
+ctx.arc(e.x,e.y,e.r*1.32,-Math.PI/2,-Math.PI/2+TAU*progress);
+ctx.stroke()
+}
+ctx.restore()
+}
+function drawEnemies(){
+for(let e of G.enemies){
+if(e.type==='boss'){
+ctx.save();
+ctx.translate(e.x,e.y);
+ctx.rotate(e.spin);
+ctx.shadowColor=e.color;
+ctx.shadowBlur=30;
+ctx.strokeStyle=e.color;
+ctx.lineWidth=4*S;
+ctx.beginPath();
+ctx.arc(0,0,e.r*1.35,0,TAU);
+ctx.stroke();
+ctx.strokeStyle='#00f5ff';
+ctx.lineWidth=2*S;
+ctx.beginPath();
+ctx.arc(0,0,e.r*1.65,-G.clock*1.5,-G.clock*1.5+4.5);
+ctx.stroke();
+polygon(0,0,e.r*(1+Math.sin(G.clock*5)*.07),8,G.clock*.7,e.color);
+ctx.restore()
+}else if(e.type==='star'){
+ctx.save();
+ctx.translate(e.x,e.y);
+ctx.rotate(e.spin);
+ctx.shadowColor=e.color;
+ctx.shadowBlur=25;
+ctx.beginPath();
+for(let k=0;k<10;k++){
+let a=-Math.PI/2+k*Math.PI/5,r=e.r*(k%2===0?1:.43);
+if(k===0)ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+else ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)
+}
+ctx.closePath();
+ctx.fillStyle=e.color+'35';
+ctx.fill();
+ctx.lineWidth=2.5*S;
+ctx.strokeStyle=e.color;
+ctx.stroke();
+ctx.restore();
+if(e.elite){
+ctx.strokeStyle='#ffd75e';
+ctx.lineWidth=3*S;
+ctx.beginPath();
+ctx.arc(e.x,e.y,e.r*1.48,-Math.PI/2,-Math.PI/2+e.hp/e.maxHp*TAU);
+ctx.stroke()
+}
+drawFireIndicator(e);
+drawEnemyCore(e)
+}else{
+polygon(e.x,e.y,e.r,e.sides,e.spin,e.color);
+if(e.elite){
+ctx.strokeStyle='#ffd75e';
+ctx.lineWidth=3*S;
+ctx.beginPath();
+ctx.arc(e.x,e.y,e.r*1.48,-Math.PI/2,-Math.PI/2+e.hp/e.maxHp*TAU);
+ctx.stroke()
+}
+drawFireIndicator(e);
+drawEnemyCore(e)
+}
+}
+}
 function drawShots(){for(let p of G.shots){let col=p.friendly?'#00f5ff':p.debris?'#ffd75e':'#ff873d';ctx.save();ctx.shadowColor=col;ctx.shadowBlur=p.debris?18:12;if(p.debris){ctx.translate(p.x,p.y);ctx.rotate(p.spin);ctx.fillStyle='#ffd75e55';ctx.strokeStyle=col;ctx.lineWidth=2*S;ctx.beginPath();ctx.moveTo(-p.r,-p.r*.55);ctx.lineTo(p.r*.45,-p.r);ctx.lineTo(p.r,p.r*.35);ctx.lineTo(-p.r*.2,p.r);ctx.closePath();ctx.fill();ctx.stroke()}else{ctx.strokeStyle=col;ctx.lineWidth=p.r*1.5;ctx.beginPath();ctx.moveTo(p.x-p.vx*.028,p.y-p.vy*.028);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.fillStyle=col;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill()}ctx.restore()}}
 function effects(){for(let p of G.parts){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,TAU);ctx.fill()}ctx.globalAlpha=1;ctx.save();ctx.font='bold 12px monospace';ctx.textAlign='center';for(let p of G.pops){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y)}ctx.restore();ctx.globalAlpha=1}
 function render(){background();ctx.save();ctx.translate(G.shake?rand(-G.shake,G.shake)*.6:0,G.shake?rand(-G.shake,G.shake)*.6:0);arena();drawShots();drawEnemies();shield();core();effects();ctx.restore();if(G.hurt>0){ctx.fillStyle='rgba(255,30,120,'+G.hurt*.15+')';ctx.fillRect(0,0,W,H)}}
