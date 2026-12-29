@@ -1019,6 +1019,73 @@ if(!muted)sound(600)
 window.addEventListener('resize',resize);
 resize();updateHud();renderAchievements();requestAnimationFrame(frame);
 
+// SYNTHWAVE MUSIC
+let musicGain=null,noise=null,step=0,nextNote=0;
+const CHORDS=[[45,57,60,64],[41,53,57,60],[48,55,60,64],[43,55,59,62]];
+const hz=n=>440*Math.pow(2,(n-69)/12);
+
+function note(n,t,dur,type,vol,cut){
+let o=audio.createOscillator(),f=audio.createBiquadFilter(),g=audio.createGain();
+o.type=type;o.frequency.value=hz(n);
+f.type='lowpass';f.frequency.value=cut;
+g.gain.setValueAtTime(.001,t);
+g.gain.exponentialRampToValueAtTime(vol,t+.02);
+g.gain.exponentialRampToValueAtTime(.001,t+dur);
+o.connect(f);f.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur+.02)
+}
+
+function kick(t){
+let o=audio.createOscillator(),g=audio.createGain();
+o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(40,t+.14);
+g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);
+o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+.2)
+}
+
+function hiss(t,dur,vol,cut){
+let n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
+n.buffer=noise;f.type='highpass';f.frequency.value=cut;
+g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+n.connect(f);f.connect(g);g.connect(musicGain);n.start(t);n.stop(t+dur)
+}
+
+function musicTick(){
+if(audio.state!=='running')return;
+let boss=!!G.boss&&G.mode==='playing';
+let len=60/(boss?116:96)/4;
+if(nextNote<audio.currentTime)nextNote=audio.currentTime+.05;
+musicGain.gain.setTargetAtTime(muted?0:G.mode==='paused'||G.mode==='upgrade'?.12:.35,audio.currentTime,.1);
+while(nextNote<audio.currentTime+.2){
+let beat=step%16,c=CHORDS[Math.floor(step/16)%4];
+if(beat===0)for(let n of c.slice(1))note(n,nextNote,len*16,'sawtooth',.045,900);
+if(beat%2===0)note(c[0]-(beat%4?0:12),nextNote,len*1.8,'sawtooth',.16,450);
+note(c[1+step%3]+12,nextNote,len*.9,'square',.035,boss?3200:1800);
+if(beat%4===0)kick(nextNote);
+if(beat%8===4)hiss(nextNote,.18,.22,1500);
+if(beat%4===2)hiss(nextNote,.05,.09,7000);
+nextNote+=len;step++
+}
+}
+
+function startMusic(){
+try{
+audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+if(audio.state==='suspended')audio.resume();
+if(musicGain)return;
+musicGain=audio.createGain();musicGain.gain.value=0;musicGain.connect(audio.destination);
+noise=audio.createBuffer(1,audio.sampleRate*.3,audio.sampleRate);
+let d=noise.getChannelData(0);
+for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+setInterval(musicTick,50)
+}catch(e){}
+}
+
+for(let ev of ['pointerdown','pointerup','click','keydown'])window.addEventListener(ev,startMusic);
+$('mute').addEventListener('click',()=>{if(musicGain)musicGain.gain.value=muted?0:.35});
+document.addEventListener('visibilitychange',()=>{
+if(!audio)return;
+if(document.hidden)audio.suspend();else audio.resume()
+});
+
 window.render_game_to_text=()=>JSON.stringify({
 mode:G.mode,score:G.score,health:G.health,maxHealth:MAX_CORE,
 shieldHalf:SHIELD_HALF,upgradeIndex:G.upgradeIndex,gunLevel:gunLevel,
