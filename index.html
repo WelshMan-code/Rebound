@@ -407,7 +407,7 @@ G.upgradeIndex++;G.upgradesChosen++;checkAchievements();
 G.mode='playing';show(null);$('hud').classList.add('show');updateHud();sound(950,.2,'triangle')
 }
 
-function checkUpgrade(){if(G.mode==='playing'&&G.score>=milestone(G.upgradeIndex))openUpgrade()}
+function checkUpgrade(){if(G.mode==='playing'&&G.bossStage<BOSS_LEVELS.length&&G.score>=milestone(G.upgradeIndex))openUpgrade()}
 
 function pickType(){
 let t=G.time,p=[['drifter',1]];
@@ -665,7 +665,7 @@ let damageAmount=p.damage||1;
 if(e.id==='doorman'&&ratio<=.55)damageAmount*=1.2;
 e.hp-=damageAmount;
 burst(p.x,p.y,5,e.color,130);
-if(e.hp<=0)defeatBoss()
+if(e.hp<=0){defeatBoss();return}
 }else{
 pop(e.x,e.y-e.r,'SHIELDED','#ffd75e');
 burst(p.x,p.y,5,'#ffd75e',100)
