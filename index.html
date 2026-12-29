@@ -135,7 +135,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <p class="lede">Choose one enhancement. Permanent for this run.</p>
 <div class="upgrade-options">
 <button class="upgrade-btn" id="upgrade-health"><strong>✦ MORE HEALTH</strong><span>Increase maximum core health by 1 and restore 1 health immediately.</span></button>
-<button class="upgrade-btn" id="upgrade-shield"><strong>✦ LONGER SHIELD</strong><span>Increase shield coverage by 25%.</span></button>
+<button class="upgrade-btn" id="upgrade-shield"><strong>✦ LONGER SHIELD</strong><span>Increase shield coverage by 35%.</span></button>
 </div>
 <p class="foot">GOLDEN ENHANCEMENTS // ONE CHOICE PER MILESTONE</p>
 </div>
@@ -238,7 +238,7 @@ if(G.mode!=='playing')return;G.mode='upgrade';show('upgrade');$('hud').classList
 function chooseUpgrade(type){
 if(G.mode!=='upgrade')return;
 if(type==='health'){MAX_CORE++;G.health=Math.min(MAX_CORE,G.health+1);pop(cx,cy-coreR*2,'MAX CORE +1','#ffd75e')}
-else{SHIELD_HALF=Math.min(1.25,SHIELD_HALF*1.25);pop(cx,cy-coreR*2,'SHIELD EXPANDED','#ffd75e')}
+else{SHIELD_HALF=Math.min(1.25,SHIELD_HALF*1.35);pop(cx,cy-coreR*2,'SHIELD EXPANDED','#ffd75e')}
 burst(cx,cy,25,'#ffd75e',200);G.upgradeIndex++;G.upgradesChosen++;checkAchievements();G.mode='playing';show(null);$('hud').classList.add('show');updateHud();sound(950,.2,'triangle')
 }
 function checkUpgrade(){if(G.mode==='playing'&&G.score>=milestone(G.upgradeIndex))openUpgrade()}
