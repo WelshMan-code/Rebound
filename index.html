@@ -93,7 +93,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <li><span class="swatch" style="color:#ff38c8;background:#ff38c8"></span>Overlord</li>
 </ul>
 <button class="btn primary" id="play">START GAME</button>
-<p class="foot">Three hits and your core is lost. Build chains to multiply your score. Reach 75,000 to awaken the Overlord.</p>
+<p class="foot">Three hits and your core is lost. Build chains to multiply your score. Defeat 3 enemies to restore 1 health (maximum 3). Reach 75,000 to awaken the Overlord.</p>
 </div>
 </section>
 <section class="screen" id="pause">
@@ -139,7 +139,7 @@ lancer:{r:11.5,sides:4,drift:[5,9],cool:[3.1,4.3],charge:.8},
 warden:{r:14,sides:5,drift:[4,7],cool:[3.4,4.6],charge:.9},
 sentry:{r:15,sides:8,drift:[3,6],cool:[3.6,4.8],charge:.95}
 };
-let G={mode:'menu',clock:0,time:0,score:0,best:Number(localStorage.getItem('reboundBest')||0),combo:0,chain:0,kills:0,health:3,shieldAngle:-Math.PI/2,shieldVel:0,shieldFlash:0,shake:0,hurt:0,spawnTimer:1,enemies:[],shots:[],parts:[],pops:[],boss:null,bossSpawned:false};
+let G={mode:'menu',clock:0,time:0,score:0,best:Number(localStorage.getItem('reboundBest')||0),combo:0,chain:0,kills:0,healProgress:0,health:3,shieldAngle:-Math.PI/2,shieldVel:0,shieldFlash:0,shake:0,hurt:0,spawnTimer:1,enemies:[],shots:[],parts:[],pops:[],boss:null,bossSpawned:false};
 let keys={},pointer={active:false,angle:-Math.PI/2},muted=false,audio=null;
 function sound(freq=500,dur=.08,type='sine'){
 if(muted)return;
@@ -166,7 +166,7 @@ if(G.boss){$('bossbar').classList.add('show');$('bossfill').style.width=clamp(G.
 }
 function show(name){['start','pause','over'].forEach(n=>$(n).classList.toggle('active',n===name))}
 function reset(){
-G.time=0;G.score=0;G.combo=0;G.chain=0;G.kills=0;G.health=3;G.shieldAngle=-Math.PI/2;G.shieldVel=0;G.shieldFlash=0;G.shake=0;G.hurt=0;G.spawnTimer=1;G.enemies=[];G.shots=[];G.parts=[];G.pops=[];G.boss=null;G.bossSpawned=false;G.mode='playing';updateHud();
+G.time=0;G.score=0;G.combo=0;G.chain=0;G.kills=0;G.healProgress=0;G.health=MAX_HEALTH;G.shieldAngle=-Math.PI/2;G.shieldVel=0;G.shieldFlash=0;G.shake=0;G.hurt=0;G.spawnTimer=1;G.enemies=[];G.shots=[];G.parts=[];G.pops=[];G.boss=null;G.bossSpawned=false;G.mode='playing';updateHud();
 }
 function start(){reset();show(null);$('hud').classList.add('show');pointer.active=false;sound(660,.1)}
 function endRun(){
@@ -204,9 +204,22 @@ launch(base+rand(-.014,.014),speed,4.8*S);
 function reflect(p,a){
 let speed=Math.hypot(p.vx,p.vy)*1.24,dir=a+clamp(G.shieldVel*.045,-.26,.26);p.friendly=true;p.checked=true;p.r=6*S;p.vx=Math.cos(dir)*speed;p.vy=Math.sin(dir)*speed;p.x=cx+Math.cos(a)*(shieldR+3);p.y=cy+Math.sin(a)*(shieldR+3);G.shieldFlash=1;G.shake=Math.min(G.shake+1.6,8);sparks(p.x,p.y,dir,10);sound(700+G.combo*25,.06);
 }
+function registerKill(){
+G.kills++;
+G.healProgress++;
+if(G.healProgress>=3){
+G.healProgress=0;
+if(G.health<MAX_HEALTH){
+G.health++;
+pop(cx,cy-coreR*2,'CORE +1','#00f5ff');
+burst(cx,cy,18,'#00f5ff',180);
+sound(880,.18,'sine');
+}
+}
+}
 function killEnemy(i){
 let e=G.enemies[i];if(!e)return;
-G.combo++;G.chain=Math.max(G.chain,G.combo);let pts=50*G.combo;G.score+=pts;G.kills++;pop(e.x,e.y-e.r,'+'+pts);burst(e.x,e.y,18,e.color,250);G.shake=Math.min(G.shake+3,12);G.enemies.splice(i,1);if(e===G.boss)G.boss=null;updateHud();sound(260+G.combo*35,.13,'triangle');
+G.combo++;G.chain=Math.max(G.chain,G.combo);let pts=50*G.combo;G.score+=pts;registerKill();pop(e.x,e.y-e.r,'+'+pts);burst(e.x,e.y,18,e.color,250);G.shake=Math.min(G.shake+3,12);G.enemies.splice(i,1);if(e===G.boss)G.boss=null;updateHud();sound(260+G.combo*35,.13,'triangle');
 }
 function damage(){
 if(G.mode!=='playing')return;G.health--;G.combo=0;G.shake=17;G.hurt=1;burst(cx,cy,25,'#ff38c8',280);updateHud();sound(100,.25,'sawtooth');if(G.health<=0)endRun();
@@ -242,7 +255,7 @@ if(p.friendly){
 for(let j=G.enemies.length-1;j>=0;j--){
 let e=G.enemies[j],rr=e.r+p.r+9*S;if(d2(p.x,p.y,e.x,e.y)<rr*rr){
 if(e.type==='boss'){
-e.hp--;burst(p.x,p.y,5,'#ff38c8',130);pop(p.x,p.y,'HIT','#ff8aff');if(e.hp<=0){G.score+=10000;G.kills++;pop(e.x,e.y,'BOSS DEFEATED +10000','#ff38c8');burst(e.x,e.y,70,'#ff38c8',330);G.enemies.splice(j,1);G.boss=null;G.combo=0;sound(880,.5)}updateHud()
+e.hp--;burst(p.x,p.y,5,'#ff38c8',130);pop(p.x,p.y,'HIT','#ff8aff');if(e.hp<=0){G.score+=10000;registerKill();pop(e.x,e.y,'BOSS DEFEATED +10000','#ff38c8');burst(e.x,e.y,70,'#ff38c8',330);G.enemies.splice(j,1);G.boss=null;G.combo=0;sound(880,.5)}updateHud()
 }else killEnemy(j);
 dead=true;break;
 }}
@@ -337,7 +350,7 @@ $('play').onclick=start;$('restart').onclick=start;$('resume').onclick=pause;$('
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'×':'♪';if(!muted)sound(600)};
 window.addEventListener('resize',resize);
 resize();updateHud();requestAnimationFrame(frame);
-window.render_game_to_text=()=>JSON.stringify({mode:G.mode,score:G.score,health:G.health,boss:G.boss?{hp:G.boss.hp,maxHp:G.boss.maxHp}:null,enemies:G.enemies.map(e=>({type:e.type,x:e.x,y:e.y})),shots:G.shots.length});
+window.render_game_to_text=()=>JSON.stringify({mode:G.mode,score:G.score,health:G.health,healProgress:G.healProgress,boss:G.boss?{hp:G.boss.hp,maxHp:G.boss.maxHp}:null,enemies:G.enemies.map(e=>({type:e.type,x:e.x,y:e.y})),shots:G.shots.length});
 window.reboundTest={
 start,freeze:v=>{window.__reboundFrozen=!!v},spawns:on=>{G.spawnTimer=on?0:999999},clearEnemies:()=>{G.enemies=[];G.boss=null},setHealth:h=>{G.health=h;updateHud()},setScore:s=>{G.score=s;if(s>=BOSS_SCORE&&!G.bossSpawned)spawnBoss();updateHud()},spawnEnemy:(a,t)=>spawnEnemy(a,t),get:()=>JSON.parse(window.render_game_to_text())
 };
