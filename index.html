@@ -55,7 +55,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 .gold-text{color:var(--gold);text-shadow:0 0 12px #ffd75e88}
 .upgrade-options{display:grid;gap:12px;margin-top:22px}
 .upgrade-btn{width:100%;padding:17px 15px;border:1px solid #ffd75e99;border-radius:13px;background:linear-gradient(120deg,#332613,#171020);color:#fff;text-align:left;cursor:pointer;box-shadow:0 0 15px #ffd75e13}
-.upgrade-btn strong{display:block;color:var(--gold);font: bold 14px monospace;letter-spacing:1px;margin-bottom:7px}
+.upgrade-btn strong{display:block;color:var(--gold);font:bold 14px monospace;letter-spacing:1px;margin-bottom:7px}
 .upgrade-btn span{display:block;color:#c8bda6;font-size:12px;line-height:1.5}
 .upgrade-btn:active{transform:scale(.98);background:#49351a}
 .upgrade-note{font-size:10px;color:#a99570;text-align:center;margin-top:15px}
@@ -101,9 +101,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <li><span class="swatch" style="color:#00d9ff;background:#00d9ff"></span>Warden</li>
 <li><span class="swatch" style="color:#ffe45c;background:#ffe45c"></span>Sentry</li>
 <li><span class="swatch" style="color:#ff38c8;background:#ff38c8"></span>Overlord</li>
+<li><span class="swatch" style="color:#ffd75e;background:#ffd75e"></span>Elite variants</li>
 </ul>
 <button class="btn primary" id="play">START GAME</button>
-<p class="foot">Three hits and your core is lost. Build chains to multiply your score. Defeat 3 enemies to restore 1 health. Choose upgrades at 10k, 50k, 100k and every 50k after. Reach 75,000 to awaken the Overlord.</p>
+<p class="foot">Three hits and your core is lost. Build chains to multiply your score. Defeat 3 enemies to restore 1 health. Choose upgrades at 10k, 50k, 100k and every 50k after. Elite enemies begin appearing at 20k. Reach 75,000 to awaken the Overlord.</p>
 </div>
 </section>
 <section class="screen" id="pause">
@@ -120,14 +121,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <h2 class="title gold-text" style="font-size:48px">UPGRADE</h2>
 <p class="lede">Choose one enhancement. Your selection will be permanent for this run.</p>
 <div class="upgrade-options">
-<button class="upgrade-btn" id="upgrade-health">
-<strong>✦ MORE HEALTH</strong>
-<span>Increase maximum core health by 1 and restore 1 health immediately.</span>
-</button>
-<button class="upgrade-btn" id="upgrade-shield">
-<strong>✦ LONGER SHIELD</strong>
-<span>Increase your shield's coverage by 25%, making deflections easier.</span>
-</button>
+<button class="upgrade-btn" id="upgrade-health"><strong>✦ MORE HEALTH</strong><span>Increase maximum core health by 1 and restore 1 health immediately.</span></button>
+<button class="upgrade-btn" id="upgrade-shield"><strong>✦ LONGER SHIELD</strong><span>Increase your shield's coverage by 25%, making deflections easier.</span></button>
 </div>
 <p class="upgrade-note">GOLDEN ENHANCEMENTS // ONE CHOICE PER MILESTONE</p>
 </div>
@@ -139,7 +134,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div class="stats">
 <div><div class="stat-label">SCORE</div><div class="stat-value" id="over-score">0</div></div>
 <div><div class="stat-label">BEST</div><div class="stat-value" id="over-best">0</div></div>
-<div><div class="stat-label">DEFLECTED</div><div class="stat-value" id="over-kills">0</div></div>
+<div><div class="stat-label">DEFEATED</div><div class="stat-value" id="over-kills">0</div></div>
 <div><div class="stat-label">BEST CHAIN</div><div class="stat-value" id="over-chain">0</div></div>
 </div>
 <button class="btn primary" id="restart">PLAY AGAIN</button>
@@ -152,6 +147,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 'use strict';
 const TAU=Math.PI*2,FORGIVE=.055,MAX_HEALTH=3,BOSS_SCORE=75000;
 let SHIELD_HALF=.40,MAX_CORE=MAX_HEALTH;
+let eliteUnlocked=false;
 const $=id=>document.getElementById(id);
 const canvas=$('game'),ctx=canvas.getContext('2d');
 let W=0,H=0,cx=0,cy=0,R=0,S=1,shieldR=0,coreR=0,bg=null,stars=[];
@@ -196,7 +192,7 @@ if(G.boss){$('bossbar').classList.add('show');$('bossfill').style.width=clamp(G.
 }
 function show(name){['start','pause','upgrade','over'].forEach(n=>$(n).classList.toggle('active',n===name))}
 function reset(){
-G.time=0;G.score=0;G.combo=0;G.chain=0;G.kills=0;G.healProgress=0;G.health=MAX_HEALTH;MAX_CORE=3;SHIELD_HALF=.40;G.upgradeIndex=0;G.shieldAngle=-Math.PI/2;G.shieldVel=0;G.shieldFlash=0;G.shake=0;G.hurt=0;G.spawnTimer=1;G.enemies=[];G.shots=[];G.parts=[];G.pops=[];G.boss=null;G.bossSpawned=false;G.mode='playing';updateHud();
+G.time=0;G.score=0;G.combo=0;G.chain=0;G.kills=0;G.healProgress=0;G.health=MAX_HEALTH;MAX_CORE=3;SHIELD_HALF=.40;G.upgradeIndex=0;G.shieldAngle=-Math.PI/2;G.shieldVel=0;G.shieldFlash=0;G.shake=0;G.hurt=0;G.spawnTimer=1;G.enemies=[];G.shots=[];G.parts=[];G.pops=[];G.boss=null;G.bossSpawned=false;eliteUnlocked=false;G.mode='playing';updateHud();
 }
 function start(){reset();show(null);$('hud').classList.add('show');pointer.active=false;sound(660,.1)}
 function endRun(){
@@ -223,12 +219,14 @@ burst(cx,cy,25,'#ffd75e',200);
 G.upgradeIndex++;
 G.mode='playing';show(null);$('hud').classList.add('show');updateHud();sound(950,.2,'triangle');
 }
-function checkUpgrade(){
-if(G.mode==='playing'&&G.score>=upgradeMilestone(G.upgradeIndex))openUpgrade();
-}
+function checkUpgrade(){if(G.mode==='playing'&&G.score>=upgradeMilestone(G.upgradeIndex))openUpgrade()}
 function spawnEnemy(angle,type,opts){
-let kind=type||pickType(),def=ENEMY[kind],a=angle==null?rand(0,TAU):angle,o=opts||{},e={type:kind,color:colors[kind],ang:a,radius:R*.96,x:0,y:0,r:def.r*S*(o.rMul||1),spin:rand(0,TAU),spinV:rand(-.9,.9),orbit:(Math.random()<.5?-1:1)*rand(.014,.042),drift:o.drift==null?rand(...def.drift)*S:o.drift,fireTimer:def.cool?rand(...def.cool):rand(.9,2),chargeTime:def.charge||.45,charge:0,sides:def.sides,mini:!!o.mini};
-e.x=cx+Math.cos(a)*e.radius;e.y=cy+Math.sin(a)*e.radius;G.enemies.push(e);return e;
+let kind=type||pickType(),def=ENEMY[kind],a=angle==null?rand(0,TAU):angle,o=opts||{};
+let elite=!!o.elite;
+let hp=elite?(kind==='warden'?3:2):1;
+let e={type:kind,color:colors[kind],elite,hp,maxHp:hp,ang:a,radius:R*.96,x:0,y:0,r:def.r*S*(o.rMul||1),spin:rand(0,TAU),spinV:rand(-.9,.9),orbit:(Math.random()<.5?-1:1)*rand(.014,.042),drift:o.drift==null?rand(...def.drift)*S:o.drift,fireTimer:def.cool?rand(...def.cool):rand(.9,2),chargeTime:def.charge||.45,charge:0,sides:def.sides,mini:!!o.mini};
+if(elite){e.r*=1.16;e.drift*=1.12;e.color='#ffd75e'}
+e.x=cx+Math.cos(a)*e.radius;e.y=cy+Math.sin(a)*e.radius;G.enemies.push(e);if(elite)pop(e.x,e.y-e.r,'ELITE DETECTED','#ffd75e');return e;
 }
 function pickType(){
 let t=G.time,p=[['drifter',1]];if(t>16)p.push(['chaser',.55]);if(t>24)p.push(['lancer',.5]);if(t>30)p.push(['sentry',.32]);if(t>38)p.push(['warden',.42]);let total=p.reduce((s,x)=>s+x[1],0),n=Math.random()*total;for(let x of p){n-=x[1];if(n<=0)return x[0]}return'drifter';
@@ -257,21 +255,25 @@ function reflect(p,a){
 let speed=Math.hypot(p.vx,p.vy)*1.24,dir=a+clamp(G.shieldVel*.045,-.26,.26);p.friendly=true;p.checked=true;p.r=6*S;p.vx=Math.cos(dir)*speed;p.vy=Math.sin(dir)*speed;p.x=cx+Math.cos(a)*(shieldR+3);p.y=cy+Math.sin(a)*(shieldR+3);G.shieldFlash=1;G.shake=Math.min(G.shake+1.6,8);sparks(p.x,p.y,dir,10);sound(700+G.combo*25,.06);
 }
 function registerKill(){
-G.kills++;
-G.healProgress++;
-if(G.healProgress>=3){
-G.healProgress=0;
-if(G.health<MAX_CORE){
-G.health++;
-pop(cx,cy-coreR*2,'CORE +1','#00f5ff');
-burst(cx,cy,18,'#00f5ff',180);
-sound(880,.18,'sine');
-}
-}
+G.kills++;G.healProgress++;
+if(G.healProgress>=3){G.healProgress=0;if(G.health<MAX_CORE){G.health++;pop(cx,cy-coreR*2,'CORE +1','#00f5ff');burst(cx,cy,18,'#00f5ff',180);sound(880,.18,'sine')}}
 }
 function killEnemy(i){
 let e=G.enemies[i];if(!e)return;
-G.combo++;G.chain=Math.max(G.chain,G.combo);let pts=50*G.combo;G.score+=pts;registerKill();pop(e.x,e.y-e.r,'+'+pts);burst(e.x,e.y,18,e.color,250);G.shake=Math.min(G.shake+3,12);G.enemies.splice(i,1);if(e===G.boss)G.boss=null;updateHud();sound(260+G.combo*35,.13,'triangle');
+G.combo++;G.chain=Math.max(G.chain,G.combo);
+let pts=50*G.combo*(e.elite?2:1);
+G.score+=pts;registerKill();
+pop(e.x,e.y-e.r,'+'+pts,e.elite?'#ffd75e':'#00f5ff');
+burst(e.x,e.y,e.elite?28:18,e.elite?'#ffd75e':e.color,e.elite?300:250);
+G.shake=Math.min(G.shake+3,12);G.enemies.splice(i,1);if(e===G.boss)G.boss=null;updateHud();sound(260+G.combo*35,.13,'triangle');
+}
+function hitEnemy(i,x,y){
+let e=G.enemies[i];if(!e)return;
+if(e.elite){
+e.hp--;
+burst(x,y,8,'#ffd75e',150);
+if(e.hp<=0){killEnemy(i)}else{pop(e.x,e.y-e.r,'ELITE HIT • '+e.hp,'#ffd75e');sound(480,.07,'square')}
+}else killEnemy(i);
 }
 function damage(){
 if(G.mode!=='playing')return;G.health--;G.combo=0;G.shake=17;G.hurt=1;burst(cx,cy,25,'#ff38c8',280);updateHud();sound(100,.25,'sawtooth');if(G.health<=0)endRun();
@@ -295,7 +297,18 @@ if(e.type!=='chaser'){
 e.fireTimer-=dt;e.charge=e.fireTimer<e.chargeTime?clamp(1-e.fireTimer/e.chargeTime,0,1):0;
 if(e.fireTimer<=0){fire(e);let speedUp=1-Math.min(.42,G.time/260);e.fireTimer=rand(...ENEMY[e.type].cool)*speedUp+.25;e.charge=0}
 }else{
-let d=Math.hypot(e.x-cx,e.y-cy);if(d<=shieldR+e.r){let a=Math.atan2(e.y-cy,e.x-cx);if(Math.abs(diff(a,G.shieldAngle))<=SHIELD_HALF+FORGIVE){sparks(cx+Math.cos(a)*shieldR,cy+Math.sin(a)*shieldR,a,12);killEnemy(i);continue}}
+let d=Math.hypot(e.x-cx,e.y-cy);
+if(d<=shieldR+e.r){
+let a=Math.atan2(e.y-cy,e.x-cx);
+if(Math.abs(diff(a,G.shieldAngle))<=SHIELD_HALF+FORGIVE){
+sparks(cx+Math.cos(a)*shieldR,cy+Math.sin(a)*shieldR,a,12);
+if(e.elite){
+e.hp--;pop(e.x,e.y-e.r,'ELITE HIT • '+e.hp,'#ffd75e');burst(e.x,e.y,8,'#ffd75e',150);
+if(e.hp<=0){killEnemy(i);continue}
+e.radius=Math.min(R*.96,e.radius+35*S);e.orbit*=-1;
+}else{killEnemy(i);continue}
+}
+}
 }
 if(e.radius<coreR+e.r*.8){burst(e.x,e.y,14,'#ff38c8',220);G.enemies.splice(i,1);damage()}
 }
@@ -305,10 +318,13 @@ for(let i=G.shots.length-1;i>=0;i--){
 let p=G.shots[i];p.x+=p.vx*dt;p.y+=p.vy*dt;let dx=p.x-cx,dy=p.y-cy,rad=Math.hypot(dx,dy),dead=false;
 if(p.friendly){
 for(let j=G.enemies.length-1;j>=0;j--){
-let e=G.enemies[j],rr=e.r+p.r+9*S;if(d2(p.x,p.y,e.x,e.y)<rr*rr){
+let e=G.enemies[j],rr=e.r+p.r+9*S;
+if(d2(p.x,p.y,e.x,e.y)<rr*rr){
 if(e.type==='boss'){
-e.hp--;burst(p.x,p.y,5,'#ff38c8',130);pop(p.x,p.y,'HIT','#ff8aff');if(e.hp<=0){G.score+=10000;registerKill();pop(e.x,e.y,'BOSS DEFEATED +10000','#ff38c8');burst(e.x,e.y,70,'#ff38c8',330);G.enemies.splice(j,1);G.boss=null;G.combo=0;sound(880,.5)}updateHud()
-}else killEnemy(j);
+e.hp--;burst(p.x,p.y,5,'#ff38c8',130);pop(p.x,p.y,'HIT','#ff8aff');
+if(e.hp<=0){G.score+=10000;registerKill();pop(e.x,e.y,'BOSS DEFEATED +10000','#ff38c8');burst(e.x,e.y,70,'#ff38c8',330);G.enemies.splice(j,1);G.boss=null;G.combo=0;sound(880,.5)}
+updateHud();
+}else hitEnemy(j,p.x,p.y);
 dead=true;break;
 }}
 if(!dead&&rad>R*1.04){dead=true;if(G.combo>0){G.combo=0;updateHud()}}
@@ -324,9 +340,18 @@ G.clock+=dt;
 if(G.mode==='playing'){
 G.time+=dt;updateShield(dt);
 if(!G.bossSpawned&&G.score>=BOSS_SCORE)spawnBoss();
-if(!G.bossSpawned){G.spawnTimer-=dt;let max=Math.min(9,4+Math.floor(G.time/22));if(G.spawnTimer<=0&&G.enemies.length<max){spawnEnemy();G.spawnTimer=Math.max(.92,2.5-G.time*.022)}}
-updateEnemies(dt);updateShots(dt);
-checkUpgrade();
+if(!G.bossSpawned){
+G.spawnTimer-=dt;
+let max=Math.min(9,4+Math.floor(G.time/22));
+if(G.spawnTimer<=0&&G.enemies.length<max){
+let eliteChance=G.score>=20000?clamp(.12+(G.score-20000)/300000,.12,.42):0;
+let elite=G.score>=20000&&Math.random()<eliteChance;
+let kind=pickType();
+spawnEnemy(null,kind,{elite});
+G.spawnTimer=Math.max(.92,2.5-G.time*.022);
+}
+}
+updateEnemies(dt);updateShots(dt);checkUpgrade();
 G.shake=Math.max(0,G.shake-G.shake*7*dt-4*dt);G.hurt=Math.max(0,G.hurt-dt*2.2);G.shieldFlash=Math.max(0,G.shieldFlash-dt*3.4);
 }else if(G.mode==='menu'||G.mode==='over'){G.shieldAngle=norm(G.shieldAngle+dt*.42)}
 for(let i=G.parts.length-1;i>=0;i--){let p=G.parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx-=p.vx*2.6*dt;p.vy-=p.vy*2.6*dt;p.life-=dt;if(p.life<=0)G.parts.splice(i,1)}
@@ -349,7 +374,11 @@ let c=ctx.createRadialGradient(cx-coreR*.3,cy-coreR*.3,0,cx,cy,coreR*pulse);c.ad
 function shield(){
 let a=G.shieldAngle,f=G.shieldFlash;ctx.save();ctx.lineCap='round';
 let shieldColor=SHIELD_HALF>.40?'#ffd75e':'#00f5ff';
-for(let [w,alpha] of [[20,.12],[10,.3],[3,.9]]){ctx.strokeStyle=shieldColor.replace('#','');if(shieldColor==='#ffd75e')ctx.strokeStyle='rgba(255,215,94,'+(alpha+f*.2)+')';else ctx.strokeStyle='rgba(0,245,255,'+(alpha+f*.2)+')';ctx.lineWidth=(w+f*7)*S;ctx.beginPath();ctx.arc(cx,cy,shieldR,a-SHIELD_HALF,a+SHIELD_HALF);ctx.stroke()}
+for(let [w,alpha] of [[20,.12],[10,.3],[3,.9]]){
+if(shieldColor==='#ffd75e')ctx.strokeStyle='rgba(255,215,94,'+(alpha+f*.2)+')';
+else ctx.strokeStyle='rgba(0,245,255,'+(alpha+f*.2)+')';
+ctx.lineWidth=(w+f*7)*S;ctx.beginPath();ctx.arc(cx,cy,shieldR,a-SHIELD_HALF,a+SHIELD_HALF);ctx.stroke()
+}
 ctx.strokeStyle=SHIELD_HALF>.40?'#fff0b0':'#ffffff';ctx.lineWidth=2*S;ctx.beginPath();ctx.arc(cx,cy,shieldR,a-SHIELD_HALF,a+SHIELD_HALF);ctx.stroke();ctx.restore();
 }
 function polygon(x,y,r,sides,spin,color){
@@ -367,8 +396,16 @@ polygon(0,0,e.r*pulse,8,G.clock*.7,'#ff38c8');
 ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,e.r*.23,0,TAU);ctx.fill();ctx.restore();
 if(e.charge>0){ctx.strokeStyle='#ff38c8';ctx.globalAlpha=.3+e.charge*.6;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r*2,-Math.PI/2,-Math.PI/2+e.charge*TAU);ctx.stroke();ctx.globalAlpha=1}
 }else{
-polygon(e.x,e.y,e.r,e.sides,e.spin,e.color);
-if(e.charge>0){ctx.save();ctx.globalAlpha=.4+e.charge*.5;ctx.strokeStyle=e.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r*2.2,-Math.PI/2,-Math.PI/2+e.charge*TAU);ctx.stroke();ctx.restore()}
+polygon(e.x,e.y,e.r,e.sides,e.spin,e.elite?e.color:e.color);
+if(e.elite){
+ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.spin);
+ctx.shadowColor='#ffd75e';ctx.shadowBlur=20;
+ctx.strokeStyle='#ffd75e';ctx.lineWidth=3*S;
+ctx.beginPath();for(let k=0;k<e.sides;k++){let a=k*TAU/e.sides-Math.PI/2,x=Math.cos(a)*e.r*1.16,y=Math.sin(a)*e.r*1.16;if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.closePath();ctx.stroke();ctx.restore();
+ctx.save();ctx.strokeStyle='#ffd75e';ctx.lineWidth=2*S;ctx.shadowColor='#ffd75e';ctx.shadowBlur=9;
+ctx.beginPath();ctx.arc(e.x,e.y,e.r*1.48,-Math.PI/2,-Math.PI/2+(e.hp/e.maxHp)*TAU);ctx.stroke();ctx.restore();
+}
+if(e.charge>0){ctx.save();ctx.globalAlpha=.4+e.charge*.5;ctx.strokeStyle=e.elite?'#ffd75e':e.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r*2.2,-Math.PI/2,-Math.PI/2+e.charge*TAU);ctx.stroke();ctx.restore()}
 }
 }
 }
@@ -407,9 +444,9 @@ $('upgrade-shield').onclick=()=>chooseUpgrade('shield');
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'×':'♪';if(!muted)sound(600)};
 window.addEventListener('resize',resize);
 resize();updateHud();requestAnimationFrame(frame);
-window.render_game_to_text=()=>JSON.stringify({mode:G.mode,score:G.score,health:G.health,maxHealth:MAX_CORE,shieldHalf:SHIELD_HALF,upgradeIndex:G.upgradeIndex,healProgress:G.healProgress,boss:G.boss?{hp:G.boss.hp,maxHp:G.boss.maxHp}:null,enemies:G.enemies.map(e=>({type:e.type,x:e.x,y:e.y})),shots:G.shots.length});
+window.render_game_to_text=()=>JSON.stringify({mode:G.mode,score:G.score,health:G.health,maxHealth:MAX_CORE,shieldHalf:SHIELD_HALF,upgradeIndex:G.upgradeIndex,healProgress:G.healProgress,boss:G.boss?{hp:G.boss.hp,maxHp:G.boss.maxHp}:null,enemies:G.enemies.map(e=>({type:e.type,elite:e.elite,hp:e.hp,x:e.x,y:e.y})),shots:G.shots.length});
 window.reboundTest={
-start,freeze:v=>{window.__reboundFrozen=!!v},spawns:on=>{G.spawnTimer=on?0:999999},clearEnemies:()=>{G.enemies=[];G.boss=null},setHealth:h=>{G.health=h;updateHud()},setScore:s=>{G.score=s;if(s>=BOSS_SCORE&&!G.bossSpawned)spawnBoss();checkUpgrade();updateHud()},spawnEnemy:(a,t)=>spawnEnemy(a,t),get:()=>JSON.parse(window.render_game_to_text())
+start,freeze:v=>{window.__reboundFrozen=!!v},spawns:on=>{G.spawnTimer=on?0:999999},clearEnemies:()=>{G.enemies=[];G.boss=null},setHealth:h=>{G.health=h;updateHud()},setScore:s=>{G.score=s;if(s>=BOSS_SCORE&&!G.bossSpawned)spawnBoss();checkUpgrade();updateHud()},spawnEnemy:(a,t,o)=>spawnEnemy(a,t,o),get:()=>JSON.parse(window.render_game_to_text())
 };
 })();
 </script>
