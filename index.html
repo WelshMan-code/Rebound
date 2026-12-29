@@ -104,7 +104,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 </ul>
 <button type="button" class="btn primary" id="play" onclick="window.reboundStart()">START GAME</button>
 <button class="btn" id="open-achievements" style="width:100%;margin-top:9px">🏆 ACHIEVEMENTS</button>
-<p class="foot">Three hits and your core is lost. Defeat 2 enemies to restore 1 health. Enemies award points independently of chains. Chains multiply points up to 10× and never expire. Golden upgrades at 10k, 50k, 100k and every 50k after. Elites appear from 20k. The Overlord awakens at 75,000.</p>
+<p class="foot">Five hits and your core is lost. Defeat 2 enemies to restore 1 health. Enemies award points independently of chains. Chains multiply points up to 10× and never expire. Golden upgrades at 10k, 50k, 100k and every 50k after. Elites appear from 20k. The Overlord awakens at 75,000.</p>
 </div>
 </section>
 <section class="screen" id="achievements">
@@ -163,7 +163,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 'use strict';
 const TAU=Math.PI*2,FORGIVE=.055,BOSS_SCORE=75000,$=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a),norm=a=>{a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI},diff=(a,b)=>norm(a-b),d2=(x,y,a,b)=>(x-a)**2+(y-b)**2;
 const MAX_CHAIN_MULTIPLIER=10;
-let SHIELD_HALF=.48,MAX_CORE=3,W=0,H=0,cx=0,cy=0,R=0,S=1,shieldR=0,coreR=0,bg,stars=[],keys={},pointer={active:false,angle:-Math.PI/2},muted=false,audio=null,last=performance.now(),acc=0,frames=0,fps=0,fpsTime=last;
+let SHIELD_HALF=.48,MAX_CORE=5,W=0,H=0,cx=0,cy=0,R=0,S=1,shieldR=0,coreR=0,bg,stars=[],keys={},pointer={active:false,angle:-Math.PI/2},muted=false,audio=null,last=performance.now(),acc=0,frames=0,fps=0,fpsTime=last;
 const canvas=$('game'),ctx=canvas.getContext('2d'),colors={drifter:'#ff4d91',chaser:'#ff873d',lancer:'#b56bff',warden:'#00d9ff',sentry:'#ffe45c',star:'#ffb6ff',boss:'#ff38c8'};
 const ENEMY={
 drifter:{r:13,sides:6,drift:[4,8],cool:[1.5,2.5],charge:.45,points:100},
@@ -196,7 +196,7 @@ if(G.upgradesChosen>=3)unlock('upgrades')
 }
 function chainMultiplier(){return Math.min(MAX_CHAIN_MULTIPLIER,Math.max(1,G.combo))}
 let gunLevel=Math.min(3,Math.max(0,Number(localStorage.getItem('reboundGunLevel')||0)));
-let G={mode:'menu',clock:0,time:0,score:0,best:Number(localStorage.getItem('reboundBest')||0),combo:0,chain:0,kills:0,eliteKills:0,upgradesChosen:0,healProgress:0,health:3,shieldAngle:-Math.PI/2,shieldVel:0,shieldFlash:0,shake:0,hurt:0,spawnTimer:1,debrisTimer:5,enemies:[],shots:[],parts:[],pops:[],boss:null,bossSpawned:false,upgradeIndex:0};
+let G={mode:'menu',clock:0,time:0,score:0,best:Number(localStorage.getItem('reboundBest')||0),combo:0,chain:0,kills:0,eliteKills:0,upgradesChosen:0,healProgress:0,health:5,shieldAngle:-Math.PI/2,shieldVel:0,shieldFlash:0,shake:0,hurt:0,spawnTimer:1,debrisTimer:5,enemies:[],shots:[],parts:[],pops:[],boss:null,bossSpawned:false,upgradeIndex:0};
 function sound(freq=500,dur=.08,type='sine'){
 if(muted)return;
 try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.07,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}
@@ -221,7 +221,7 @@ if(G.boss){$('bossbar').classList.add('show');$('bossfill').style.width=clamp(G.
 function show(name){['start','pause','upgrade','over','achievements'].forEach(n=>$(n).classList.toggle('active',n===name))}
 function milestone(i){return i===0?10000:i===1?50000:100000+(i-2)*50000}
 function reset(){
-G.time=G.score=G.combo=G.chain=G.kills=G.eliteKills=G.upgradesChosen=G.healProgress=0;G.health=3;MAX_CORE=3;SHIELD_HALF=.48;G.upgradeIndex=0;G.shieldAngle=-Math.PI/2;G.shieldVel=G.shieldFlash=G.shake=G.hurt=0;G.spawnTimer=1;G.debrisTimer=5;G.enemies=[];G.shots=[];G.parts=[];G.pops=[];G.boss=null;G.bossSpawned=false;G.mode='playing';updateHud()
+G.time=G.score=G.combo=G.chain=G.kills=G.eliteKills=G.upgradesChosen=G.healProgress=0;G.health=5;MAX_CORE=5;SHIELD_HALF=.48;G.upgradeIndex=0;G.shieldAngle=-Math.PI/2;G.shieldVel=G.shieldFlash=G.shake=G.hurt=0;G.spawnTimer=1;G.debrisTimer=5;G.enemies=[];G.shots=[];G.parts=[];G.pops=[];G.boss=null;G.bossSpawned=false;G.mode='playing';updateHud()
 }
 function start(){reset();show(null);$('hud').classList.add('show');pointer.active=false;sound(660,.1)}
 function endRun(){
