@@ -1,0 +1,20 @@
+
+{
+  "name": "REBOUND — Neon Arcade",
+  "short_name": "REBOUND",
+  "description": "A neon arcade survival game.",
+  "start_url": "/Rebound/",
+  "scope": "/Rebound/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070513",
+  "theme_color": "#070513",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
