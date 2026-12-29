@@ -36,11 +36,7 @@ function sparks(x,y,a,n=8){for(let i=0;i<n;i++){let q=a+rand(-.7,.7),v=rand(80,2
 function pop(x,y,text,color='#00f5ff'){G.pops.push({x,y,text,color,life:.9,max:.9})}  
 function updateHud(){$('score').textContent=G.score.toLocaleString();$('combo').textContent=G.combo>1?'CHAIN ×'+G.combo:'';$('pips').innerHTML='';for(let i=0;i<MAX_CORE;i++){let p=document.createElement('div');p.className='pip'+(i>=G.health?' out':'')+(i>=3?' gold':'');$('pips').appendChild(p)}if(G.boss){$('bossbar').classList.add('show');$('bossfill').style.width=clamp(G.boss.hp/G.boss.maxHp*100,0,100)+'%'}else $('bossbar').classList.remove('show')}  
 function show(name){['start','pause','upgrade','over','achievements'].forEach(n=>$(n).classList.toggle('active',n===name))}  
-function milestone(i)function milestone(i){return i===0?10000:i===1?50000:100000+(i-2)*50000}
-
-function killMultiplier(kills=G.kills){
-  return 1+Math.min(2,Math.floor(kills/10)*.1);
-}{return i===0?10000:i===1?50000:100000+(i-2)*50000}  
+function milestone(i){return i===0?10000:i===1?50000:100000+(i-2)*50000}  
 function reset(){G.time=G.score=G.combo=G.chain=G.kills=G.eliteKills=G.upgradesChosen=G.healProgress=0;G.health=3;MAX_CORE=3;SHIELD_HALF=.40;G.upgradeIndex=0;G.shieldAngle=-Math.PI/2;G.shieldVel=G.shieldFlash=G.shake=G.hurt=0;G.spawnTimer=1;G.debrisTimer=5;G.enemies=[];G.shots=[];G.parts=[];G.pops=[];G.boss=null;G.bossSpawned=false;G.mode='playing';updateHud()}  
 function start(){reset();show(null);$('hud').classList.add('show');pointer.active=false;sound(660,.1)}  
 function endRun(){G.mode='over';G.best=Math.max(G.best,G.score);try{localStorage.setItem('reboundBest',G.best)}catch(e){}$('over-score').textContent=G.score.toLocaleString();$('over-best').textContent=G.best.toLocaleString();$('over-kills').textContent=G.kills;$('over-chain').textContent=G.chain?'×'+G.chain:'—';let rank=G.score>=100000?'S // LEGENDARY':G.score>=50000?'A // ELITE':G.score>=20000?'B // VETERAN':G.score>=7500?'C // SURVIVOR':G.score>=2000?'D // ROOKIE':'E // RECRUIT';$('evaluation').innerHTML='<b style="color:#ffd75e;font:bold 20px monospace">'+rank+'</b><br><span style="font-size:12px">Survived '+Math.floor(G.time)+' seconds · '+G.kills+' enemies defeated · best combo ×'+G.chain+' · '+(G.eliteKills||0)+' elite kills</span><br><span style="font-size:11px;color:#00f5ff">GUN SYSTEM: '+(gunLevel?'LEVEL '+gunLevel+' UNLOCKED':'STANDARD')+'</span>';show('over');$('hud').classList.remove('show');$('bossbar').classList.remove('show');sound(110,.4,'sawtooth')}  
@@ -53,29 +49,7 @@ function spawnBoss(){G.bossSpawned=true;G.enemies=[];G.shots=[];G.combo=0;G.boss
 function fire(e){let base=Math.atan2(cy-e.y,cx-e.x),speed=R*(.42+.22*Math.min(1,G.time/90)),launch=(a,sp,r)=>G.shots.push({x:e.x+Math.cos(a)*e.r,y:e.y+Math.sin(a)*e.r,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r,friendly:false,checked:false});if(e.type==='boss'){let phase=e.phase++%3;if(phase===0){for(let off of [-.42,-.21,0,.21,.42])launch(base+off,speed*.85,5*S)}else if(phase===1){for(let i=0;i<8;i++)launch(i*TAU/8+e.ang,speed*.65,4.5*S)}else for(let off of [-.12,0,.12])launch(base+off,speed*1.25,5*S);sparks(e.x,e.y,base,15);return}if(e.type==='star'){for(let off of [-.32,0,.32])launch(base+off,speed*.34,9*S);return}if(e.type==='lancer'){launch(base,speed*1.55,3.5*S);return}if(e.type==='sentry'){for(let off of [-.21,0,.21])launch(base+off,speed*.8,4*S);return}if(e.type==='warden'){for(let off of [-.052,.052])launch(base+off,speed*.92,4.3*S);return}launch(base+rand(-.014,.014),speed,4.8*S)}  
 function reflect(p,a){let speed=Math.hypot(p.vx,p.vy)*1.24,dir=a+clamp(G.shieldVel*.045,-.26,.26);p.friendly=true;p.checked=true;p.damage=1+gunLevel;p.r=(6+gunLevel*1.5)*S;p.vx=Math.cos(dir)*speed;p.vy=Math.sin(dir)*speed;p.x=cx+Math.cos(a)*(shieldR+3);p.y=cy+Math.sin(a)*(shieldR+3);G.shieldFlash=1;sparks(p.x,p.y,dir,10);sound(700+G.combo*25,.06)}  
 function registerKill(elite=false){G.kills++;if(elite)G.eliteKills++;G.healProgress++;if(G.healProgress>=3){G.healProgress=0;if(G.health<MAX_CORE){G.health++;pop(cx,cy-coreR*2,'CORE +1','#00f5ff');burst(cx,cy,18,'#00f5ff',180);sound(880,.18)}}checkAchievements()}  
-function function killEnemy(i){
-  let e=G.enemies[i];
-  if(!e)return;
-
-  G.combo++;
-  G.chain=Math.max(G.chain,G.combo);
-
-  let base=50*G.combo*(e.elite?2:1);
-  let pts=Math.round(base*killMultiplier(G.kills+1));
-
-  G.score+=pts;
-  registerKill(!!e.elite);
-  checkAchievements();
-
-  pop(e.x,e.y-e.r,'+'+pts,e.elite?'#ffd75e':'#00f5ff');
-  burst(e.x,e.y,e.elite?28:18,e.elite?'#ffd75e':e.color,e.elite?300:250);
-
-  G.enemies.splice(i,1);
-  if(e===G.boss)G.boss=null;
-
-  updateHud();
-  sound(260+G.combo*35,.13,'triangle')
-}{let e=G.enemies[i];if(!e)return;G.combo++;G.chain=Math.max(G.chain,G.combo);let pts=50*G.combo*(e.elite?2:1);G.score+=pts;registerKill(!!e.elite);checkAchievements();pop(e.x,e.y-e.r,'+'+pts,e.elite?'#ffd75e':'#00f5ff');burst(e.x,e.y,e.elite?28:18,e.elite?'#ffd75e':e.color,e.elite?300:250);G.enemies.splice(i,1);if(e===G.boss)G.boss=null;updateHud();sound(260+G.combo*35,.13,'triangle')}  
+function killEnemy(i){let e=G.enemies[i];if(!e)return;G.combo++;G.chain=Math.max(G.chain,G.combo);let pts=50*G.combo*(e.elite?2:1);G.score+=pts;registerKill(!!e.elite);checkAchievements();pop(e.x,e.y-e.r,'+'+pts,e.elite?'#ffd75e':'#00f5ff');burst(e.x,e.y,e.elite?28:18,e.elite?'#ffd75e':e.color,e.elite?300:250);G.enemies.splice(i,1);if(e===G.boss)G.boss=null;updateHud();sound(260+G.combo*35,.13,'triangle')}  
 function hitEnemy(i,x,y,damage=1){let e=G.enemies[i];if(!e)return;e.hp-=damage;burst(x,y,8,e.type==='star'?'#ffb6ff':'#ffd75e',150);if(e.hp<=0)killEnemy(i);else{pop(e.x,e.y-e.r,'HIT • '+e.hp,'#ffd75e');sound(480,.07,'square')}}  
 function damage(){if(G.mode!=='playing')return;G.health--;G.combo=0;G.shake=17;G.hurt=1;burst(cx,cy,25,'#ff38c8',280);updateHud();sound(100,.25,'sawtooth');if(G.health<=0)endRun()}  
 function updateShield(dt){let l=keys.ArrowLeft||keys.KeyA,r=keys.ArrowRight||keys.KeyD,step=0;if(l||r)step=((r?1:0)-(l?1:0))*8.5*dt;else if(pointer.active)step=clamp(diff(pointer.angle,G.shieldAngle),-17*dt,17*dt);G.shieldAngle=norm(G.shieldAngle+step);G.shieldVel=dt?step/dt:0}  
