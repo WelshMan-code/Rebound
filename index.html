@@ -359,7 +359,15 @@ if(!p.checked&&rad<=shieldR){
 p.checked=true;let a=Math.atan2(dy,dx);
 if(Math.abs(diff(a,G.shieldAngle))<=SHIELD_HALF+FORGIVE){reflect(p,a);continue}
 }
-if(rad<coreR+p.r){burst(p.x,p.y,10,'#ff38c8',200);dead=true;damage()}
+if(rad<coreR+p.r){
+if(p.debris){
+burst(p.x,p.y,10,'#ffd75e',160);
+}else{
+burst(p.x,p.y,10,'#ff38c8',200);
+damage()
+}
+dead=true
+}
 else if(rad>R*1.2)dead=true
 }
 if(dead)G.shots.splice(i,1)
